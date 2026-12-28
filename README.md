@@ -18,6 +18,7 @@ It integrates SDK APIs for the following providers:
 | Elavon        | Client-side **Modal Widget + Redirect** |
 | Nuvei        | Client-side **Modal Widget + Redirect** |
 | Worldpay     | **Hosted Payment Page** (form POST + Redirect) |
+| Fiserv       | **Hosted Payment Page** (Redirect), signed and verified by the BetterCommerce API |
 
 ## PayPal
 
@@ -122,6 +123,16 @@ It integrates SDK APIs for the following providers:
 | Dashboard - Live           | https://secure.worldpay.com/sso/public/auth/login.html                               |                                                                               |
 
 The purchase signature is the same as the legacy BetterCommerce (Omnicx) Worldpay plugin, so existing Worldpay installations work unchanged.
+
+## Fiserv
+
+| Name           | Reference                                                                                     | Description                                                                   |
+| :------------- | :-------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
+| Connect (Hosted Payment Page) | https://test.ipg-online.com/connect/gateway/processing (test), https://www.ipg-online.com/connect/gateway/processing (live) | Fiserv (Clover UK) Connect payment page with 3-D Secure.                     |
+| BetterCommerce API | `checkout/{orderId}/payment/hosted-request`, `checkout/payment-link/{link}/hosted-request`, `checkout/{orderId}/payment/hosted-response`, `order/{link}/validate-paymentlink` | The API signs the request and verifies the response hash. |
+| NPM Package    | https://github.com/better-commerce/bc-fiserv-sdk                                              | Node.js SDK for the Fiserv Connect hosted payment page - bc-fiserv-sdk        |
+
+The Fiserv store id and shared secret are kept on the BetterCommerce API only: neither this SDK nor the storefront ever holds them.
 
 ## Installation
 
@@ -308,6 +319,27 @@ const worldpayConfig = {
 BCEnvironment.addExtras({ origin: "https://www.example.com", worldpayRequireVerifiedResponse: true });
 ```
 
+### Fiserv
+
+```
+// The payment method config from GET api/v2/commerce/checkout/payment-methods. No secrets are needed here.
+const fiservConfig = {
+    systemName: "Fiserv",
+    settings: [{
+        "key": "UseSandbox",        // True = Fiserv test store
+        "value": "True"
+    }, {
+        "key": "TestUrl",           // Optional: overrides the default Connect url
+        "value": "https://test.ipg-online.com/connect/gateway/processing"
+    }, {
+        "key": "ProductionUrl",     // Optional: overrides the default Connect url
+        "value": "https://www.ipg-online.com/connect/gateway/processing"
+    }]
+};
+
+// Optional extras: fiservUseSandbox (overrides UseSandbox).
+```
+
 ### Initialization
 
 ```
@@ -344,4 +376,22 @@ const form = await new PaymentOperation().initPaymentIntent({
 const result = await new PaymentOperation().getOrderDetails({ ...queryParams, ...formFields });
 // => { outcome: WorldpayTransactionOutcome.AUTHORISED | PENDING | CANCELLED | REFUSED, orderId, orderNo, paymentId, amount, currency, isVerified, ... }
 // Always check result.amount/currency against the order before recording the payment.
+```
+
+### Fiserv Hosted Payment Page
+
+```
+// 1. After converting the basket to an order with the Fiserv payment method, start the payment and redirect.
+const form = await new PaymentOperation().initPaymentIntent({ orderId: order.id });
+// or, for a Commerce Hub payment link: initPaymentIntent({ paymentLink: "<token>" })
+// => { redirectUrl, expiresInMinutes, action, method: "POST", fields, orderId, orderNo, amount, currency }
+// Redirect the browser to form.redirectUrl (or auto-post form.fields to form.action).
+
+// 2. On the Return Url / Cancel Url, forward every posted field unchanged. The API verifies and records the payment.
+const result = await new PaymentOperation().getOrderDetails({ orderId: order.id, fields: postedFields });
+// => { outcome: FiservTransactionOutcome.AUTHORISED | PENDING | CANCELLED | REFUSED, isPaid, orderId, orderNo,
+//      transactionReference, canRetry, message, order, ... }
+
+// Payment link page: order number and amount only (404 when the link is unknown, expired, used or paid).
+const link = await new BetterCommerceOperation().validatePaymentLink({ paymentLink: "<token>" });
 ```

@@ -61,6 +61,18 @@ export class BetterCommerceOperation implements ICommerceProvider {
         return createOrderResult;
     }
 
+    /**
+     * Validates an order payment link (emailed from Commerce Hub) for a "pay for your order" page: order number
+     * and amount only. The API returns 404 when the link is unknown, expired, used, or the order is paid / cancelled.
+     * API Reference - https://api20.bettercommerce.io/swagger/ui/index#!/Order
+     * @param data - The data which contains the payment link token (`paymentLink`)
+     * @returns The payment link (`IFiservPaymentLink`) response from the CommerceHub platform
+     */
+    async validatePaymentLink(data: any): Promise<any> {
+        const paymentLinkResult = await Checkout.validatePaymentLink(data, { headers: data?.extras?.headers, cookies: data?.extras?.cookies });
+        return paymentLinkResult;
+    }
+
 
     /**
      * Processes a payment based on the provided payment data.
