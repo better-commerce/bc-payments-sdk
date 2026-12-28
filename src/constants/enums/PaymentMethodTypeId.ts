@@ -16,6 +16,7 @@
  * @ordinal {number} CHECKOUT_APPLE_PAY - The identifier for Apple Pay payment method which is a sub-type of Checkout payment method.
  * @ordinal {number} CHECKOUT_KLARNA - The identifier for Klarna payment method which is a sub-type of Checkout payment method.
  * @ordinal {number} WORLDPAY - The identifier for Worldpay Hosted Payment Page payment method.
+ * @ordinal {number} FISERV - The identifier for Fiserv (Clover UK) Connect hosted payment page payment method.
  */
 export enum PaymentMethodTypeId {
     COD = 0,
@@ -40,4 +41,5 @@ export enum PaymentMethodTypeId {
     GIFT_CARD = 19,
     NUVEI_PAY_BY_BANK = 20,
     WORLDPAY = 21,
+    FISERV = 22,
 }

@@ -78,6 +78,8 @@ export const getGatewayId = (gatewayName: string) => {
         return PaymentMethodTypeId.NUVEI_PAY_BY_BANK
     } else if (matchStrings(gatewayName, PaymentMethodType.WORLDPAY, true)) {
         return PaymentMethodTypeId.WORLDPAY
+    } else if (matchStrings(gatewayName, PaymentMethodType.FISERV, true)) {
+        return PaymentMethodTypeId.FISERV
     }
     return -1
 }
@@ -136,6 +138,8 @@ export const getGatewayName = (id: number) => {
         return PaymentMethodType.NUVEI_PAY_BY_BANK
     } else if (id === PaymentMethodTypeId.WORLDPAY) {
         return PaymentMethodType.WORLDPAY
+    } else if (id === PaymentMethodTypeId.FISERV) {
+        return PaymentMethodType.FISERV
     }
     return -1
 }

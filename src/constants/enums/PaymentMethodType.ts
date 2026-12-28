@@ -15,6 +15,7 @@
  * @ordinal {string} CHECKOUT_APPLE_PAY - Checkout Apple Pay payment method.
  * @ordinal {string} CHECKOUT_KLARNA - Checkout Klarna payment method.
  * @ordinal {string} WORLDPAY - Worldpay Hosted Payment Page (HTML redirect) payment method.
+ * @ordinal {string} FISERV - Fiserv (Clover UK) Connect hosted payment page, signed and verified by the BetterCommerce API.
  */
 export enum PaymentMethodType {
     COD = "cod",
@@ -39,4 +40,5 @@ export enum PaymentMethodType {
     GIFT_CARD = 'giftcard',
     NUVEI_PAY_BY_BANK = 'nuveipaybybank',
     WORLDPAY = 'worldpay',
+    FISERV = 'fiserv',
 };

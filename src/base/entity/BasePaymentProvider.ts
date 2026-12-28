@@ -18,6 +18,7 @@ import { OpayoEnvironment } from "bc-opayo-sdk";
 import { OmniCapitalEnvironment } from "bc-omnicapital-sdk";
 import { NuveiEnvironment } from "bc-nuvei-sdk";
 import { WorldpayEnvironment } from "bc-worldpay-sdk";
+import { FiservEnvironment } from "bc-fiserv-sdk";
 
 /**
  * Abstract class {BasePaymentProvider} is the base class for all payment providers.
@@ -265,6 +266,26 @@ export abstract class BasePaymentProvider {
 
                 // Init Env
                 WorldpayEnvironment.init(installationId, merchantCode, md5Secret, responseSecret, isWorldpaySandbox, { ...extras,
+                    logActivity: (data: any) => {
+                        if (providerLoggingEnabled) {
+                            Logger.logPayment(data, {});
+                        }
+                    }
+                });
+                return true;
+            } else if (config?.systemName?.toLowerCase() === PaymentMethodType.FISERV.toLowerCase()) {
+
+                // No credentials here: the BetterCommerce API signs the Fiserv Connect request and verifies the
+                // response with the shared secret, which never leaves BC.
+                const extras: any = BCEnvironment.getExtras();
+                const setting = (key: string) => config?.settings?.find((x: any) => x.key === key)?.value || Defaults.String.Value;
+                const useSandboxOverride = extras?.fiservUseSandbox;
+                const isFiservSandbox = useSandboxOverride !== undefined && useSandboxOverride !== Defaults.String.Value ? stringToBoolean(String(useSandboxOverride)) : isSandbox;
+                const pageUrl = isFiservSandbox ? setting("TestUrl") : setting("ProductionUrl");
+
+                // Init Env
+                FiservEnvironment.init(isFiservSandbox, {
+                    paymentPageUrl: /^https?:\/\//i.test(pageUrl) ? pageUrl : undefined,
                     logActivity: (data: any) => {
                         if (providerLoggingEnabled) {
                             Logger.logPayment(data, {});

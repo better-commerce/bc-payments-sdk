@@ -23,6 +23,7 @@ import { INuveiPaymentProvider } from "../contracts/GatewayProviders/INuveiPayme
 import { IOpenOrderResponse } from "bc-nuvei-sdk";
 import { NuveiPayment } from "../../modules/payments/NuveiPayment";
 import { WorldpayPayment } from "../../modules/payments/WorldpayPayment";
+import { FiservPayment } from "../../modules/payments/FiservPayment";
 
 /**
  * Abstract class {BasePaymentOperation} is the base class for all payment operations 
@@ -549,6 +550,8 @@ export abstract class BasePaymentOperation implements ICheckoutPaymentProvider, 
             obj = new NuveiPayment();
         } else if (paymentProvider === PaymentMethodType.WORLDPAY) {
             obj = new WorldpayPayment();
+        } else if (paymentProvider === PaymentMethodType.FISERV) {
+            obj = new FiservPayment();
         }
         return obj;
     }
